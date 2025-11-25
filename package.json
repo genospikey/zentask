@@ -1,0 +1,20 @@
+{
+  "name": "zen-task",
+  "private": true,
+  "version": "1.0.0",
+  "homepage": "https://genospikey.github.io/zentask",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "gh-pages -d ."
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0",
+    "vite": "^7.2.2"
+  },
+  "dependencies": {
+    "pixi.js": "^8.14.3"
+  }
+}
