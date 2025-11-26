@@ -4,6 +4,14 @@ import * as PIXI from 'pixi.js';
 let app;
 let stoneContainer; // Container to hold all stone sprites
 let bowlContainer;
+
+// Audio setup
+let audioCtx;
+let rockClackBuffer;     // Rock-to-Rock Collision
+let rockScrapeBuffer;    // Rock Scrape/Slide (needs to be managed carefully for loops)
+let bowlClackBuffer;     // Rock-to-Wood Bowl Collision
+let marbleClackBuffer;   // Rock-to-Marble Boundary Collision
+
 const STONE_RADIUS = 30; // Standard size for our stones
 
 // --- PHYSICS CONSTANTS ---
@@ -286,8 +294,8 @@ function createStone(textContent) {
     // --- ATTACH PHYSICS PROPERTIES DIRECTLY TO THE PIXI SPRITE ---
     
     // Initial position (the PIXI x/y are used by physics loop)
-    stone.x = app.screen.width / 2 + (Math.random() - 0.5) * 50; 
-    stone.y = app.screen.height / 2 + (Math.random() - 0.5) * 50; 
+    stone.x = app.screen.width / 4 + (Math.random() - 0.5) * 50; 
+    stone.y = app.screen.height / 4 + (Math.random() - 0.5) * 50; 
 
     // Custom physics state properties
     stone.vx = (Math.random() - 0.5) * 2; // Initial velocity x
@@ -530,6 +538,52 @@ function createVisualBackground() {
     console.log("Wooden table background added.");
 }
 
+// Helper function to load and decode audio
+async function loadAudio(url) {
+    const response = await fetch(url);
+    const arrayBuffer = await response.arrayBuffer();
+    // Decode the data into a usable AudioBuffer
+    return audioCtx.decodeAudioData(arrayBuffer);
+}
+
+/**
+ * Plays a specified sound buffer, scaling pitch and volume based on collision energy.
+ * @param {AudioBuffer} buffer - The sound buffer to play.
+ * @param {number} impulseMagnitude - The magnitude of the collision impulse.
+ */
+function playCollisionSound(buffer, impulseMagnitude) {
+    if (!buffer || !audioCtx || impulseMagnitude < 0.05) return; // Ignore tiny taps
+
+    const source = audioCtx.createBufferSource();
+    source.buffer = buffer;
+    
+    // --- Pitch (Rate) Mapping ---
+    // Higher impulse = faster rate = higher pitch
+    const PITCH_SCALING_FACTOR = 0.5;
+    const minRate = 0.85; // Lowest possible pitch (for gentle collisions)
+    const scaledRate = Math.min(1.5, minRate + impulseMagnitude * PITCH_SCALING_FACTOR);
+    source.playbackRate.value = scaledRate;
+
+    // --- Volume (Gain) Mapping ---
+    // Higher impulse = louder volume
+    const VOLUME_SCALING_FACTOR = 0.08; 
+    const scaledVolume = Math.min(1.0, impulseMagnitude * VOLUME_SCALING_FACTOR);
+
+    const gainNode = audioCtx.createGain();
+    gainNode.gain.value = scaledVolume;
+
+    // Connect and play
+    source.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    source.start(0);
+    
+    // Clean up nodes after playback
+    source.onended = () => {
+        source.disconnect();
+        gainNode.disconnect();
+    };
+}
+
 /**
  * Initializes the Pixi application and sets up DOM listeners.
  */
@@ -542,22 +596,44 @@ async function init() {
     await PIXI.Assets.load('rock3.png');
     await PIXI.Assets.load('bowl.png');
     await PIXI.Assets.load('table.png');
+    
+    
+    // 💡 Initialize Audio Context
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) {
+        audioCtx = new AudioContext();
+    } else {
+        console.warn("Web Audio API not supported in this browser.");
+    }
+
+    if (audioCtx) {
+        try {
+            rockClackBuffer   = await loadAudio('rock-clack.ogg');
+            rockScrapeBuffer  = await loadAudio('rock-slide.ogg');
+            bowlClackBuffer   = await loadAudio('wood-clack.ogg');
+            marbleClackBuffer = await loadAudio('marble-slide.ogg');
+            console.log("All audio buffers loaded successfully.");
+        } catch (error) {
+            console.error("Error loading audio files:", error);
+    }
+}
 
 
     // PIXI App Setup
     app = new PIXI.Application();
     await app.init({
-        resizeTo: window,
         width: window.innerWidth,
         height: window.innerHeight,
         antialias: true,
         backgroundColor: 0xffffff, 
-        resolution: window.devicePixelRatio || 1,
         eventMode: 'passive',
     });
 
+    // Get the container element
+    const pixiContainer = document.getElementById('pixi-container');
+
     // The canvas is appended to the body, as per our CSS fixed positioning setup.
-    document.body.appendChild(app.canvas);
+    pixiContainer.appendChild(app.canvas);
     
     createVisualBackground();
 

@@ -5,31 +5,20 @@ body, html {
     height: 100%;
 }
 
-/* 1. Make the Pixi Canvas cover the entire viewport */
-canvas {
-    /* Fixed position anchors it to the viewport */
-    position: fixed; 
-    top: 0;
-    left: 0;
-    z-index: 10; /* Set a low z-index for the background */
-    display: block;
-}
 
 /* 2. Center the HTML Control Box on top */
 #controls {
-    position: fixed; /* Keep it fixed relative to the viewport */
-    top: 20px;       /* Place it near the top */
-    left: 50%;       /* Start at the horizontal center */
-    transform: translateX(-50%); /* Shift left by half its width to truly center */
-    z-index: 100;    /* High z-index ensures it's ON TOP of the canvas */
-    
-    /* Optional: Styling for visual clarity */
-    padding: 1rem;
-    background: rgba(255, 255, 255, 0.9);
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     /* Flex for internal alignment */
     display: flex; 
     gap: 10px;
     align-items: center;
+}
+
+#pixi-container {
+  width: 100%;
+  height: 100%;
+  /* It needs to be the root of the layout */
+  position: absolute; 
+  top: 0;
+  left: 0;
 }
