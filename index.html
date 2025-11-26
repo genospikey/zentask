@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/zentask/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>ZenTask</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quintessential&display=swap" rel="stylesheet">
+    <script type="module" crossorigin src="/zentask/assets/index-UNVkI7LV.js"></script>
+    <link rel="stylesheet" crossorigin href="/zentask/assets/index-B2ciZ4Vq.css">
+  </head>
+  <body>
+    <!-- Controls container: fixed, centered, high Z-index, styled with Tailwind -->
+    <div id="controls" 
+         class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 
+                bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-2xl 
+                flex items-center space-x-3 w-11/12 max-w-lg">
+        
+        <input type="text" id="taskInput" placeholder="Enter task (e.g., 'Deploy code')" 
+            class="flex-grow p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+        
+        <button id="createBtn" 
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold 
+                   px-4 py-2 rounded-lg transition-colors shadow-md">
+            Drop Stone
+        </button>
+    </div>
+  </body>
+</html>
